@@ -1,0 +1,136 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 2,
+   "revision": 1,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "dsp.gen",
+  "rect": [
+   100,
+   100,
+   680,
+   700
+  ],
+  "default_fontsize": 12.0,
+  "gridsize": [
+   15.0,
+   15.0
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "newobj",
+     "text": "in 1",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      20,
+      30,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-2",
+     "maxclass": "newobj",
+     "text": "in 2",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      20,
+      30,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-3",
+     "maxclass": "codebox",
+     "code": "// cl_tapedrift：磁帶機的轉速不穩，輸出「速度倍率」給 groove~。\n// 漂移的算法取自 ../Max/tape_drift_culture_loop.genexpr（工研院進駐、聲徜實驗用的 tape_drift）：\n// 兩個慢速正弦加一點平滑亂數，換算成音分再變成速度。這裡不讀 buffer，只算速度，\n// 所以 groove~ 可以照常從任意位置開始播；同一段疊成好幾份時，每份的漂移各自不同，聲音就錯開。\n// in1：開始（由 0 變 1 時重設相位與亂數）　in2：停帶（由 0 變 1 時，速度在 stopms 內降到 0，音高往下掉）\n// 參數：depth 漂移幅度（音分）、center 固定偏移（音分，齊唱式疊聲用）、slow／fast 兩個正弦的速度（Hz）、\n//       random 亂數成分、stopms 停帶要多久。\nParam depth(20.);\nParam center(0.);\nParam slow(0.31);\nParam fast(0.93);\nParam random(0.35);\nParam stopms(600.);\nHistory a1(0.);\nHistory a2(0.);\nHistory nc(0.);\nHistory nn(0.);\nHistory np(0.);\nHistory stopping(0.);\nHistory sv(1.);\nHistory pin1(0.);\nHistory pin2(0.);\n\nisr = 1. / samplerate;\nst = (in1 > 0.5) && (pin1 <= 0.5);\nsp = (in2 > 0.5) && (pin2 <= 0.5);\npin1 = in1;\npin2 = in2;\nif (st) {\n\ta1 = (noise() + 1.) * 0.5;\n\ta2 = (noise() + 1.) * 0.5;\n\tnc = noise();\n\tnn = noise();\n\tnp = 0.;\n\tstopping = 0.;\n\tsv = 1.;\n}\nif (sp) { stopping = 1.; }\nnp = np + 4. * isr;\nif (np >= 1.) {\n\tnp = np - 1.;\n\tnc = nn;\n\tnn = noise();\n}\nnz = nc + (nn - nc) * np;\nlfo = 0.55 * sin(twopi * a1) + 0.35 * sin(twopi * a2) + random * 0.7 * nz;\na1 = wrap(a1 + slow * isr, 0., 1.);\na2 = wrap(a2 + fast * isr, 0., 1.);\nif (stopping > 0.5) { sv = max(0., sv - isr * 1000. / max(stopms, 1.)); }\nout1 = exp((center + depth * lfo) * 0.0005776226504666211) * sv * sv;\n",
+     "fontface": 0,
+     "fontname": "<Monospaced>",
+     "fontsize": 12.0,
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      60,
+      620,
+      560
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-4",
+     "maxclass": "newobj",
+     "text": "out 1",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20,
+      640,
+      35,
+      22
+     ]
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "obj-1",
+      0
+     ],
+     "destination": [
+      "obj-3",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-2",
+      0
+     ],
+     "destination": [
+      "obj-3",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-3",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,336 @@
+{
+ "patcher": {
+  "fileversion": 1,
+  "appversion": {
+   "major": 9,
+   "minor": 2,
+   "revision": 1,
+   "architecture": "x64",
+   "modernui": 1
+  },
+  "classnamespace": "dsp.gen",
+  "rect": [
+   100,
+   100,
+   900,
+   880
+  ],
+  "default_fontsize": 12.0,
+  "gridsize": [
+   15.0,
+   15.0
+  ],
+  "boxes": [
+   {
+    "box": {
+     "id": "in1",
+     "maxclass": "newobj",
+     "text": "in 1",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      20,
+      40,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "in2",
+     "maxclass": "newobj",
+     "text": "in 2",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      100,
+      20,
+      40,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "in3",
+     "maxclass": "newobj",
+     "text": "in 3",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      180,
+      20,
+      40,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "in4",
+     "maxclass": "newobj",
+     "text": "in 4",
+     "numinlets": 0,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      260,
+      20,
+      40,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "code",
+     "maxclass": "codebox",
+     "code": "// cl_dyn：總輸出的壓縮與限幅。四個聲道用同一個增益（看四個聲道裡最大的），聲音的位置才不會跑掉。\n// 壓縮：把大聲的地方收一點、整體再補回來，各層疊在一起時比較不會忽大忽小。\n// 限幅（look-ahead）：先看接下來幾毫秒的峰值，音訊延遲同樣的時間，音量在峰值到之前就降下來，不會硬切出破音。\n// in1–4：四個聲道　out1–4：處理後　out5：壓縮壓了幾 dB　out6：限幅壓了幾 dB\nParam compOn(1.);\nParam thresh(-20.);    // 壓縮從多大聲開始（dBFS）\nParam ratio(2.5);      // 壓縮比\nParam knee(8.);        // 軟膝寬度（dB）\nParam attack(15.);     // 毫秒\nParam release(250.);   // 毫秒\nParam makeup(2.);      // 壓完補回幾 dB\nParam limOn(1.);\nParam ceiling(-1.5);   // 限幅的上限（dBFS）\nParam limRelease(120.);// 限幅放開多快（毫秒）\nParam lookahead(4.);   // 提前看幾毫秒（也是這一級的延遲）\nHistory cenv(0.);\nHistory lenv(0.);\nHistory lg(1.);\nDelay d1(4800);\nDelay d2(4800);\nDelay d3(4800);\nDelay d4(4800);\npk = max(max(abs(in1), abs(in2)), max(abs(in3), abs(in4)));\nca = exp(-1. / (max(attack, 0.1) * 0.001 * samplerate));\ncr = exp(-1. / (max(release, 1.) * 0.001 * samplerate));\ncenv = pk > cenv ? pk + (cenv - pk) * ca : pk + (cenv - pk) * cr;\nover = 20. * log10(max(cenv, 0.000001)) - thresh;\nsl = 1. - 1. / max(ratio, 1.);\nkn = max(knee, 0.01);\ngr = over <= -kn * 0.5 ? 0. : (over >= kn * 0.5 ? over * sl : sl * (over + kn * 0.5) * (over + kn * 0.5) / (2. * kn));\ncgain = compOn > 0.5 ? pow(10., (makeup - gr) / 20.) : 1.;\na1 = in1 * cgain;\na2 = in2 * cgain;\na3 = in3 * cgain;\na4 = in4 * cgain;\ntop = pow(10., ceiling / 20.);\npk2 = max(max(abs(a1), abs(a2)), max(abs(a3), abs(a4)));\nlr = exp(-1. / (max(limRelease, 1.) * 0.001 * samplerate));\nlenv = pk2 > lenv ? pk2 : pk2 + (lenv - pk2) * lr;\ntgt = lenv > top ? top / lenv : 1.;\nla = clamp(lookahead * 0.001 * samplerate, 1., 4000.);\nsm = exp(-1. / (la * 0.25));\nlg = tgt < lg ? tgt + (lg - tgt) * sm : tgt;\nlgain = limOn > 0.5 ? lg : 1.;\ny1 = d1.read(la);\ny2 = d2.read(la);\ny3 = d3.read(la);\ny4 = d4.read(la);\nd1.write(a1);\nd2.write(a2);\nd3.write(a3);\nd4.write(a4);\nout1 = y1 * lgain;\nout2 = y2 * lgain;\nout3 = y3 * lgain;\nout4 = y4 * lgain;\nout5 = compOn > 0.5 ? gr : 0.;\nout6 = -20. * log10(max(lgain, 0.000001));\n",
+     "fontface": 0,
+     "fontname": "<Monospaced>",
+     "fontsize": 12.0,
+     "numinlets": 4,
+     "numoutlets": 6,
+     "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "patching_rect": [
+      20,
+      60,
+      720,
+      640
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out1",
+     "maxclass": "newobj",
+     "text": "out 1",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      20,
+      720,
+      45,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out2",
+     "maxclass": "newobj",
+     "text": "out 2",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      100,
+      720,
+      45,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out3",
+     "maxclass": "newobj",
+     "text": "out 3",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      180,
+      720,
+      45,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out4",
+     "maxclass": "newobj",
+     "text": "out 4",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      260,
+      720,
+      45,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out5",
+     "maxclass": "newobj",
+     "text": "out 5",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      340,
+      720,
+      45,
+      22
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "out6",
+     "maxclass": "newobj",
+     "text": "out 6",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      420,
+      720,
+      45,
+      22
+     ]
+    }
+   }
+  ],
+  "lines": [
+   {
+    "patchline": {
+     "source": [
+      "in1",
+      0
+     ],
+     "destination": [
+      "code",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in2",
+      0
+     ],
+     "destination": [
+      "code",
+      1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in3",
+      0
+     ],
+     "destination": [
+      "code",
+      2
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "in4",
+      0
+     ],
+     "destination": [
+      "code",
+      3
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      0
+     ],
+     "destination": [
+      "out1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      1
+     ],
+     "destination": [
+      "out2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      2
+     ],
+     "destination": [
+      "out3",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      3
+     ],
+     "destination": [
+      "out4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      4
+     ],
+     "destination": [
+      "out5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "code",
+      5
+     ],
+     "destination": [
+      "out6",
+      0
+     ]
+    }
+   }
+  ]
+ }
+}
