@@ -2,7 +2,7 @@
 
 **Lythologies · Gwangju Media Art Platform, South Korea · 2026**
 
-[Max sound manual](sound/README.md) · [Jetson camera manual](jetson/README.md) · [Lift control](https://github.com/chipohao/culture-loop-lift-control) · [MIT license](LICENSE)
+[Restaging guide · 重展與保存](docs/restaging.md) · [Max sound manual](sound/README.md) · [Jetson camera manual](jetson/README.md) · [Lift control](https://github.com/chipohao/culture-loop-lift-control) · [MIT license](LICENSE)
 
 <p>
   <img src="docs/images/gallery.webp" width="62.4%" alt="Suspended translucent sculpture and pool of light in the dark gallery">
