@@ -18,7 +18,7 @@ The public examples let you study the sound scheduler, camera analysis and lift 
 
 - **聲音**　用測試音核對排程和聲道。另存展場音庫及索引，核對 Max、外掛版本與聲道配置。
 - **影像**　用本機影片核對影格變化量和訊息輸出。保存安裝完成後的磁碟映像、小螢幕頁面、相機及開機服務設定。
-- **吊件**　另開吊件程式庫做離線測試。光州閉展時使用 Max v1.27 與控制板韌體 0.3.4。重連後的深度可能仍是估計值。舊場地的設定與位置檔只能作為歷史紀錄。
+- **吊件**　另開吊件程式庫做離線測試。光州閉展時控制板韌體為 0.3.4。公開的吊件腳本為 v1.27，12 月 31 日從展場電腦保存的檔案標為 v1.28，只調整了查詢與重連間隔。詳見[版本核對](https://github.com/chipohao/culture-loop-lift-control/blob/main/docs/closing-notes.md)。重連後的深度可能仍是估計值。舊場地的設定與位置檔只能作為歷史紀錄。
 
 ## Run the examples · 執行範例
 
